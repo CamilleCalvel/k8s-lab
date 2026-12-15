@@ -1,0 +1,21 @@
+# [OPTIONNEL - GitOps] Fait gerer k8s/app par ArgoCD.
+# Pre-requis : pousser ce projet sur un depot Git accessible depuis le cluster
+# et remplacer repoURL ci-dessous. Puis : kubectl apply -f k8s/argocd/application-demo-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/A-REMPLACER/k8s-lab.git
+    targetRevision: main
+    path: k8s/app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

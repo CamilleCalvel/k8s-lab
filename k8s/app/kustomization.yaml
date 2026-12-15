@@ -1,0 +1,11 @@
+# Permet "kubectl apply -k k8s/app" et sert de point d'entree a ArgoCD
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 01-storageclass.yaml
+  - 02-persistentvolume.yaml
+  - 03-persistentvolumeclaim.yaml
+  - 04-deployment.yaml
+  - 05-service.yaml
+  - 06-ingress.yaml

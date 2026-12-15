@@ -1,0 +1,7 @@
+# Isole les ressources du projet
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-app
+  labels:
+    app.kubernetes.io/part-of: projet-esgi

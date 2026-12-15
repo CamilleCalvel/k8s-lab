@@ -1,0 +1,16 @@
+# Demande 1 Gi de stockage partage ; le selector force la liaison a demo-app-pv
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-app-data
+  namespace: demo-app
+spec:
+  storageClassName: nfs-static
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  selector:
+    matchLabels:
+      app: demo-app

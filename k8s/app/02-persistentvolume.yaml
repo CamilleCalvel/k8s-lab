@@ -1,0 +1,20 @@
+# Represente le dossier /srv/kubernetes/demo-app exporte par nfsha (192.168.56.9)
+# (cree par playbooks/setup_nfs_kubernetes.yml). Un PV n'appartient a aucun namespace.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: demo-app-pv
+  labels:
+    app: demo-app
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany            # NFS : plusieurs pods sur plusieurs workers en meme temps
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-static
+  mountOptions:
+    - nfsvers=4.1
+  nfs:
+    server: 192.168.56.9
+    path: /srv/kubernetes/demo-app

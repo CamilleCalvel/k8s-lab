@@ -1,0 +1,14 @@
+# Test du sujet (section 10), indentation corrigee.
+# storageClassName "" : se lie a un PV SANS classe, par exemple celui cree par
+#   ansible-playbook -i etc/hosts playbooks/manage_nfsha_volumes.yml -e "pvname=test-nfsha pvsize=1G"
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-nfsha
+spec:
+  storageClassName: ""
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

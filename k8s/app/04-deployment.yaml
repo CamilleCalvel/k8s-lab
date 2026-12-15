@@ -1,0 +1,66 @@
+# 2 replicas nginx qui servent une page stockee sur le volume NFS.
+# L'initContainer ecrit index.html seulement s'il n'existe pas : la page survit
+# a la suppression des pods et chaque pod ajoute une ligne dans visites.log (preuve de persistance).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  namespace: demo-app
+  labels:
+    app: demo-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      initContainers:
+        - name: init-content
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              if [ ! -f /data/index.html ]; then
+                echo "<h1>Projet Kubernetes ESGI</h1><p>Page stockee sur NFS (nfsha:/srv/kubernetes/demo-app)</p>" > /data/index.html
+              fi
+              echo "$(date -Iseconds) demarrage du pod $HOSTNAME" >> /data/visites.log
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: nginx
+          image: nginx:1.29-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: demo-app-data

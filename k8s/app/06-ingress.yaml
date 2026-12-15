@@ -1,0 +1,21 @@
+# Publie l'application en HTTP via ingress-nginx (playbooks/install_ingress_nginx.yml).
+# Chemin : client -> hap01:80 -> NodePort 31080 des workers -> ingress-nginx -> Service -> Pod
+# DNS : app.esgi.net est un CNAME de hap01 dans la zone bind (infra01).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-app
+  namespace: demo-app
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: app.esgi.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo-app
+                port:
+                  name: http

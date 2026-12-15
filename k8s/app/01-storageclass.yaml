@@ -1,0 +1,9 @@
+# Classe de stockage NFS "statique" : pas de provisionneur dynamique,
+# les PV sont crees a la main (02-persistentvolume.yaml) et lies aux PVC de cette classe.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-static
+provisioner: kubernetes.io/no-provisioner
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
